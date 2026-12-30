@@ -2,7 +2,7 @@
   "bundle_name": "EMBCORE_APO_20261230_Win64",
   "apo_version": "1.4.1.0",
   "architecture": "win64",
-  "created_at": "2026-12-30",
+  "created_at": "2026-12-31",
   "presets": [
     "1_melodic_deep.txt",
     "4_deep.txt"
@@ -14,7 +14,7 @@
     "embcore/VocalDeEsserMS"
   ],
   "file_count": 42,
-  "total_bytes": 37978440,
+  "total_bytes": 37980205,
   "files": [
     {
       "path": "Install-APO-Bundle.ps1",
@@ -173,8 +173,8 @@
     },
     {
       "path": "payload/VSTPlugins/JS/Effects/embcore/TransientRazor3B",
-      "size": 5801,
-      "sha256": "9571d76befec705b8a42e7c98846dff87d91e33d060dd8e4ed3b46e097220366"
+      "size": 7566,
+      "sha256": "bc3fb7eb89060450be9c40caaa58cbd962010fdd250bc1858b351b6bef3a3db7"
     },
     {
       "path": "payload/VSTPlugins/JS/Effects/embcore/VocalDeEsserMS",

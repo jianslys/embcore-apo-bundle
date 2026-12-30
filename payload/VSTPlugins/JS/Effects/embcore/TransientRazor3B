@@ -1,4 +1,4 @@
-desc:Transient Razor 3-Band M/S Vocal Unleashed [EMBCORE]
+desc:Transient Razor 3-Band M/S Vocal Studio-Clean [EMBCORE]
 
 slider1:170<60,400,1>Low-Mid Split (Hz)
 slider2:4000<1500,8000,10>Mid-High Split (Hz)
@@ -9,32 +9,49 @@ slider6:22<-100,100,1>Mid-Center Vocal Sustain (%)
 slider7:92<-100,100,1>Mid-Side Perc Attack (%)
 slider8:-58<-100,100,1>Mid-Side Pad Cut Sustain (%)
 slider9:3.2<-6,6,0.1>Vocal Center Focus (dB)
-slider10:24<0,100,1>Vocal Warmth Harmonics (%)
+slider10:24<0,100,1>Vocal Warmth Body (%)
 slider11:95<-100,100,1>High Shaker Stereo Attack (%)
 slider12:-36<-100,100,1>High Air Cut Sustain (%)
 slider13:0<-12,6,0.1>Output Trim (dB)
 
 @init
 cDenorm = 10^-30;
-eps = 0.0000001;
 
-b1Lf = -exp(-450.0 / srate);  a0Lf = 1.0 + b1Lf;
-b1Lb = -exp(-24.0 / srate);   a0Lb = 1.0 + b1Lb;
-b1Lt = -exp(-5.9 / srate);    a0Lt = 1.0 + b1Lt;
+cLf = exp(-1.0 / (0.012 * srate)); aLf = 1.0 - cLf;
+cLb = exp(-1.0 / (0.052 * srate)); aLb = 1.0 - cLb;
+cLt = exp(-1.0 / (0.170 * srate)); aLt = 1.0 - cLt;
+cGlSm = exp(-1.0 / (0.005 * srate)); aGlSm = 1.0 - cGlSm;
+gLSm = 1.0;
 
-b1MCf = -exp(-1430.0 / srate); a0MCf = 1.0 + b1MCf;
-b1MCb = -exp(-33.0 / srate);   a0MCb = 1.0 + b1MCb;
-b1MCt = -exp(-8.0 / srate);    a0MCt = 1.0 + b1MCt;
+cSubRms = exp(-1.0 / (0.022 * srate)); aSubRms = 1.0 - cSubRms;
+cSubG = exp(-1.0 / (0.025 * srate));   aSubG = 1.0 - cSubG;
+subGuardSm = 1.0;
 
-b1MSf = -exp(-2380.0 / srate); a0MSf = 1.0 + b1MSf;
-b1MSb = -exp(-42.0 / srate);   a0MSb = 1.0 + b1MSb;
-b1MSt = -exp(-10.5 / srate);   a0MSt = 1.0 + b1MSt;
+cMCf = exp(-1.0 / (0.0040 * srate)); aMCf = 1.0 - cMCf;
+cMCb = exp(-1.0 / (0.0320 * srate)); aMCb = 1.0 - cMCb;
+cMCt = exp(-1.0 / (0.1250 * srate)); aMCt = 1.0 - cMCt;
+cGmcSm = exp(-1.0 / (0.0028 * srate)); aGmcSm = 1.0 - cGmcSm;
+gMcSm = 1.0;
 
-b1Hf = -exp(-3570.0 / srate); a0Hf = 1.0 + b1Hf;
-b1Hb = -exp(-62.0 / srate);   a0Hb = 1.0 + b1Hb;
-b1Ht = -exp(-15.4 / srate);   a0Ht = 1.0 + b1Ht;
+cMSf = exp(-1.0 / (0.0026 * srate)); aMSf = 1.0 - cMSf;
+cMSb = exp(-1.0 / (0.0260 * srate)); aMSb = 1.0 - cMSb;
+cMSt = exp(-1.0 / (0.0950 * srate)); aMSt = 1.0 - cMSt;
+cGmsSm = exp(-1.0 / (0.0020 * srate)); aGmsSm = 1.0 - cGmsSm;
+gMsSm = 1.0;
 
-dcR = exp(-2.0 * $pi * 10.0 / srate);
+cHf = exp(-1.0 / (0.0015 * srate)); aHf = 1.0 - cHf;
+cHb = exp(-1.0 / (0.0180 * srate)); aHb = 1.0 - cHb;
+cHt = exp(-1.0 / (0.0680 * srate)); aHt = 1.0 - cHt;
+cGhSm = exp(-1.0 / (0.0014 * srate)); aGhSm = 1.0 - cGhSm;
+gHlSm = 1.0;
+gHrSm = 1.0;
+
+xBody = exp(-2.0 * $pi * 520.0 / srate);
+a0Body = 1.0 - xBody;
+
+cLimA = exp(-1.0 / (0.0012 * srate));
+cLimR = exp(-1.0 / (0.0750 * srate));
+limGain = 1.0;
 
 wSub = 2.0 * $pi * 30.0 / srate;
 cSub = cos(wSub);
@@ -63,20 +80,20 @@ xM = exp(-2.0 * $pi * fc2 * 1.553774 / srate);
 a0xM = 1.0 - xM;
 b1xM = -xM;
 
-atkL  = slider3 / 46.0;
-susL  = slider4 / 36.0;
+atkL  = slider3 / 36.0;
+susL  = slider4 / 30.0;
 
-atkMC = slider5 / 48.0;
-susMC = slider6 / 38.0;
+atkMC = slider5 / 40.0;
+susMC = slider6 / 34.0;
 
-atkMS = slider7 / 40.0;
-susMS = slider8 / 28.0;
+atkMS = slider7 / 32.0;
+susMS = slider8 / 24.0;
 
 vocalFocus = 2^(slider9 / 6.0);
-warmth = slider10 / 100.0 * 0.26;
+bodyLift = (slider10 / 100.0) * 0.42;
 
-atkH  = slider11 / 38.0;
-susH  = slider12 / 32.0;
+atkH  = slider11 / 30.0;
+susH  = slider12 / 28.0;
 
 vol   = 2^(slider13 / 6.0);
 
@@ -112,69 +129,74 @@ subR = (sp2R = a0s48 * sp1R - b1s48 * sp2R + cDenorm);
 punL = hL - subL;
 punR = hR - subR;
 
-dL = max(abs(hL), abs(hR));
-eLf = sqrt(tLf = a0Lf * dL - b1Lf * tLf + cDenorm);
-eLb = sqrt(tLb = a0Lb * dL - b1Lb * tLb + cDenorm) + eps;
-eLt = sqrt(tLt = a0Lt * dL - b1Lt * tLt + cDenorm);
-gL = min(3.8, exp(log(max(eLf / eLb, 1.0)) * atkL) * exp(log(max(eLt / eLb, 1.0)) * susL));
-gSub = max(0.35, min(1.35, 1.0 + 0.30 * (gL - 1.0)));
+pLow = 0.5 * (hL * hL + hR * hR);
+lf1 = aLf * pLow + cLf * lf1 + cDenorm; lf2 = aLf * lf1 + cLf * lf2 + cDenorm; eLf = sqrt(lf2);
+lb1 = aLb * pLow + cLb * lb1 + cDenorm; lb2 = aLb * lb1 + cLb * lb2 + cDenorm; eLb = sqrt(lb2);
+lt1 = aLt * pLow + cLt * lt1 + cDenorm; lt2 = aLt * lt1 + cLt * lt2 + cDenorm; eLt = sqrt(lt2);
 
-sOutL = subL * gSub;
-sOutR = subR * gSub;
-asL = abs(sOutL);
-sOutL = asL > 0.38 ? (sOutL >= 0 ? 1 : -1) * (0.38 + 0.16 * (asL - 0.38) / (0.16 + asL - 0.38)) : sOutL;
-asR = abs(sOutR);
-sOutR = asR > 0.38 ? (sOutR >= 0 ? 1 : -1) * (0.38 + 0.16 * (asR - 0.38) / (0.16 + asR - 0.38)) : sOutR;
+gLTarget = min(3.4, exp(log(max((eLf + 0.022) / (eLb + 0.022), 1.0)) * atkL) * exp(log(max((eLt + 0.022) / (eLb + 0.022), 1.0)) * susL));
+gLSm = aGlSm * gLTarget + cGlSm * gLSm;
+gSub = max(0.45, min(1.30, 1.0 + 0.25 * (gLSm - 1.0)));
 
-lowOutL = sOutL + punL * gL;
-lowOutR = sOutR + punR * gL;
+pSub = 0.5 * (subL * subL + subR * subR);
+sr1 = aSubRms * pSub + cSubRms * sr1 + cDenorm;
+sr2 = aSubRms * sr1 + cSubRms * sr2 + cDenorm;
+rmsSub = sqrt(sr2);
+subGuardTarget = rmsSub > 0.24 ? ((0.24 / rmsSub) ^ 0.60) : 1.0;
+subGuardSm = aSubG * subGuardTarget + cSubG * subGuardSm;
+
+lowOutL = subL * gSub * subGuardSm + punL * gLSm;
+lowOutR = subR * gSub * subGuardSm + punR * gLSm;
 
 midM = 0.5 * (midL + midR);
 midS = 0.5 * (midL - midR);
 
-dMC = abs(midM);
-eMCf = sqrt(tMCf = a0MCf * dMC - b1MCf * tMCf + cDenorm);
-eMCb = sqrt(tMCb = a0MCb * dMC - b1MCb * tMCb + cDenorm) + eps;
-eMCt = sqrt(tMCt = a0MCt * dMC - b1MCt * tMCt + cDenorm);
-gMC = min(3.6, exp(log(max(eMCf / eMCb, 1.0)) * atkMC) * exp(log(max(eMCt / eMCb, 1.0)) * susMC));
+pMC = midM * midM;
+mcf1 = aMCf * pMC + cMCf * mcf1 + cDenorm; mcf2 = aMCf * mcf1 + cMCf * mcf2 + cDenorm; eMCf = sqrt(mcf2);
+mcb1 = aMCb * pMC + cMCb * mcb1 + cDenorm; mcb2 = aMCb * mcb1 + cMCb * mcb2 + cDenorm; eMCb = sqrt(mcb2);
+mct1 = aMCt * pMC + cMCt * mct1 + cDenorm; mct2 = aMCt * mct1 + cMCt * mct2 + cDenorm; eMCt = sqrt(mct2);
+gMcTarget = min(3.0, exp(log(max((eMCf + 0.025) / (eMCb + 0.025), 1.0)) * atkMC) * exp(log(max((eMCt + 0.025) / (eMCb + 0.025), 1.0)) * susMC));
+gMcSm = aGmcSm * gMcTarget + cGmcSm * gMcSm;
 
-vRaw = midM * gMC * vocalFocus;
-h2 = vRaw * vRaw;
-h2dc = h2 - dcX1 + dcR * dcY1 + cDenorm;
-dcX1 = h2;
-dcY1 = h2dc;
-midM_out = vRaw + warmth * (0.65 * h2dc - 0.16 * vRaw * vRaw * vRaw);
+vRaw = midM * gMcSm * vocalFocus;
+vBody = a0Body * vRaw + xBody * vBody + cDenorm;
+midM_out = vRaw + vBody * bodyLift;
 
-dMS = abs(midS);
-eMSf = sqrt(tMSf = a0MSf * dMS - b1MSf * tMSf + cDenorm);
-eMSb = sqrt(tMSb = a0MSb * dMS - b1MSb * tMSb + cDenorm) + eps;
-eMSt = sqrt(tMSt = a0MSt * dMS - b1MSt * tMSt + cDenorm);
-gMS = min(4.5, exp(log(max(eMSf / eMSb, 1.0)) * atkMS) * exp(log(max(eMSt / eMSb, 1.0)) * susMS));
+pMS = midS * midS;
+msf1 = aMSf * pMS + cMSf * msf1 + cDenorm; msf2 = aMSf * msf1 + cMSf * msf2 + cDenorm; eMSf = sqrt(msf2);
+msb1 = aMSb * pMS + cMSb * msb1 + cDenorm; msb2 = aMSb * msb1 + cMSb * msb2 + cDenorm; eMSb = sqrt(msb2);
+mst1 = aMSt * pMS + cMSt * mst1 + cDenorm; mst2 = aMSt * mst1 + cMSt * mst2 + cDenorm; eMSt = sqrt(mst2);
+gMsTarget = min(3.8, exp(log(max((eMSf + 0.026) / (eMSb + 0.026), 1.0)) * atkMS) * exp(log(max((eMSt + 0.026) / (eMSb + 0.026), 1.0)) * susMS));
+gMsSm = aGmsSm * gMsTarget + cGmsSm * gMsSm;
 
-midS_out = midS * gMS * 0.78;
+midS_out = midS * gMsSm * 0.78;
 
 midOutL = midM_out + midS_out;
 midOutR = midM_out - midS_out;
 
-dHL = abs(hiL);
-eHLf = sqrt(tHLf = a0Hf * dHL - b1Hf * tHLf + cDenorm);
-eHLb = sqrt(tHLb = a0Hb * dHL - b1Hb * tHLb + cDenorm) + eps;
-eHLt = sqrt(tHLt = a0Ht * dHL - b1Ht * tHLt + cDenorm);
-gHL = min(4.8, exp(log(max(eHLf / eHLb, 1.0)) * atkH) * exp(log(max(eHLt / eHLb, 1.0)) * susH));
+pHL = hiL * hiL;
+hlf1 = aHf * pHL + cHf * hlf1 + cDenorm; hlf2 = aHf * hlf1 + cHf * hlf2 + cDenorm; eHLf = sqrt(hlf2);
+hlb1 = aHb * pHL + cHb * hlb1 + cDenorm; hlb2 = aHb * hlb1 + cHb * hlb2 + cDenorm; eHLb = sqrt(hlb2);
+hlt1 = aHt * pHL + cHt * hlt1 + cDenorm; hlt2 = aHt * hlt1 + cHt * hlt2 + cDenorm; eHLt = sqrt(hlt2);
+gHlTarget = min(3.8, exp(log(max((eHLf + 0.028) / (eHLb + 0.028), 1.0)) * atkH) * exp(log(max((eHLt + 0.028) / (eHLb + 0.028), 1.0)) * susH));
+gHlSm = aGhSm * gHlTarget + cGhSm * gHlSm;
 
-dHR = abs(hiR);
-eHRf = sqrt(tHRf = a0Hf * dHR - b1Hf * tHRf + cDenorm);
-eHRb = sqrt(tHRb = a0Hb * dHR - b1Hb * tHRb + cDenorm) + eps;
-eHRt = sqrt(tHRt = a0Ht * dHR - b1Ht * tHRt + cDenorm);
-gHR = min(4.8, exp(log(max(eHRf / eHRb, 1.0)) * atkH) * exp(log(max(eHRt / eHRb, 1.0)) * susH));
+pHR = hiR * hiR;
+hrf1 = aHf * pHR + cHf * hrf1 + cDenorm; hrf2 = aHf * hrf1 + cHf * hrf2 + cDenorm; eHRf = sqrt(hrf2);
+hrb1 = aHb * pHR + cHb * hrb1 + cDenorm; hrb2 = aHb * hrb1 + cHb * hrb2 + cDenorm; eHRb = sqrt(hrb2);
+hrt1 = aHt * pHR + cHt * hrt1 + cDenorm; hrt2 = aHt * hrt1 + cHt * hrt2 + cDenorm; eHRt = sqrt(hrt2);
+gHrTarget = min(3.8, exp(log(max((eHRf + 0.028) / (eHRb + 0.028), 1.0)) * atkH) * exp(log(max((eHRt + 0.028) / (eHRb + 0.028), 1.0)) * susH));
+gHrSm = aGhSm * gHrTarget + cGhSm * gHrSm;
 
-outL = (lowOutL + midOutL + hiL * gHL) * vol;
-outR = (lowOutR + midOutR + hiR * gHR) * vol;
+rawL = (lowOutL + midOutL + hiL * gHlSm) * vol;
+rawR = (lowOutR + midOutR + hiR * gHrSm) * vol;
 
-aL = abs(outL);
-outL = aL > 0.90 ? (outL >= 0 ? 1 : -1) * (0.90 + 0.085 * (aL - 0.90) / (0.085 + aL - 0.90)) : outL;
-aR = abs(outR);
-outR = aR > 0.90 ? (outR >= 0 ? 1 : -1) * (0.90 + 0.085 * (aR - 0.90) / (0.085 + aR - 0.90)) : outR;
+pk = max(abs(rawL), abs(rawR));
+targetGain = pk > 0.93 ? (0.93 / pk) : 1.0;
+limGain = targetGain < limGain ? (cLimA * limGain + (1.0 - cLimA) * targetGain) : (cLimR * limGain + (1.0 - cLimR) * targetGain);
 
-spl0 = outL;
-spl1 = outR;
+outL = rawL * limGain;
+outR = rawR * limGain;
+
+spl0 = max(-0.985, min(0.985, outL));
+spl1 = max(-0.985, min(0.985, outR));
