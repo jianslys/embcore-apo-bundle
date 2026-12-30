@@ -1,0 +1,230 @@
+{
+  "bundle_name": "EMBCORE_APO_20261230_Win64",
+  "apo_version": "1.4.1.0",
+  "architecture": "win64",
+  "created_at": "2026-12-30",
+  "presets": [
+    "1_melodic_deep.txt",
+    "4_deep.txt"
+  ],
+  "jsfx_engines": [
+    "embcore/AtmosphericStage3B",
+    "embcore/BassStageField",
+    "embcore/TransientRazor3B",
+    "embcore/VocalDeEsserMS"
+  ],
+  "file_count": 42,
+  "total_bytes": 37978440,
+  "files": [
+    {
+      "path": "Install-APO-Bundle.ps1",
+      "size": 9803,
+      "sha256": "00e8553e98b368e53109e1de3fd069eb6a45980cfad73068bb4667963a94cbec"
+    },
+    {
+      "path": "README.md",
+      "size": 1798,
+      "sha256": "db907306a7ce45fb9072519599a5b696a9dcbab55a3947a66ccc5e75e8dc1e3e"
+    },
+    {
+      "path": "Uninstall-APO-Bundle.ps1",
+      "size": 3691,
+      "sha256": "bd52e4a7ffc719ee108c0fc091a1d5a1eb8980c5dbc2aeadb56671a02caa33be"
+    },
+    {
+      "path": "Verify-APO-Bundle.ps1",
+      "size": 5279,
+      "sha256": "cc664e116b91072fe0bd97f3ce9eef72f8b3dd51806c968223448d4fd7131310"
+    },
+    {
+      "path": "payload/Benchmark.exe",
+      "size": 621056,
+      "sha256": "5b7fdef013d2d72e67d3da9cc69060a66bc979706a5d86190c25e62f1bb817f9"
+    },
+    {
+      "path": "payload/DeviceSelector.exe",
+      "size": 530432,
+      "sha256": "77b7e5ecea2a592e97b47cafc72597b6f60095b75a2263326ef19e3709e86aa8"
+    },
+    {
+      "path": "payload/Editor.exe",
+      "size": 1598464,
+      "sha256": "46d84e1792dfde6c2693ffb09d8091878fd8e6114870e8013a8a4a1e60d9f9c6"
+    },
+    {
+      "path": "payload/EqualizerAPO.dll",
+      "size": 636416,
+      "sha256": "4809136fd2ec9a1c3f010b3319d397a0d8bdc2c836c6b7be9457db839417ad1e"
+    },
+    {
+      "path": "payload/Qt6Core.dll",
+      "size": 6265344,
+      "sha256": "653a445d56044410903499952a2cc1ae575e059a75603a2b2a37b10d15db51f0"
+    },
+    {
+      "path": "payload/Qt6Gui.dll",
+      "size": 8365056,
+      "sha256": "f710aab637560f64e759b2932fab383d01002436c73885a6d19b317e54d86bfc"
+    },
+    {
+      "path": "payload/Qt6Network.dll",
+      "size": 4026368,
+      "sha256": "b9abac7aa2aa4598fdf93d4f69aec363d54cbe91331b23816158eed1c31b2a88"
+    },
+    {
+      "path": "payload/Qt6Svg.dll",
+      "size": 493056,
+      "sha256": "88194a929933800eac26bf9f9e06489f71ffb8a56e5f9a184c2eb2d820a0d4c8"
+    },
+    {
+      "path": "payload/Qt6Widgets.dll",
+      "size": 6462464,
+      "sha256": "f9ee5e7968633d05f157d0b63a3ce231dda76e9511425c585bffd7d504981666"
+    },
+    {
+      "path": "payload/VoicemeeterClient.exe",
+      "size": 553472,
+      "sha256": "2ee8e01930f27906a31475c7a5e475c655cf9d1167b62b9bf51086241776b474"
+    },
+    {
+      "path": "payload/fftw3f.dll",
+      "size": 1989120,
+      "sha256": "fc2d8cfa77a8579cd856e821c5702772e86349516734b41a8e55be7b7d3aabbb"
+    },
+    {
+      "path": "payload/msvcp140.dll",
+      "size": 575056,
+      "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde"
+    },
+    {
+      "path": "payload/msvcp140_1.dll",
+      "size": 35808,
+      "sha256": "91cd05c16c61c39788c47434602a59c17f5b08dbb3eee04ce85f8d5b70e8e604"
+    },
+    {
+      "path": "payload/msvcp140_2.dll",
+      "size": 268880,
+      "sha256": "713f17b253d802d283d306ce75647e37d83a546aeb1a881e5d9e529e856c007e"
+    },
+    {
+      "path": "payload/sndfile.dll",
+      "size": 2603520,
+      "sha256": "4e3bd2de8e1485110eaebef8e1239471f73d608773831c323bf528e05645655e"
+    },
+    {
+      "path": "payload/vcruntime140.dll",
+      "size": 119888,
+      "sha256": "02c6aa0e6e624411a9f19b0360a7865ab15908e26024510e5c38a9c08362c35a"
+    },
+    {
+      "path": "payload/vcruntime140_1.dll",
+      "size": 49640,
+      "sha256": "7dd9aa02e271c68ca6d5f18d651d23a15d7259715af43326578f7dde27f37637"
+    },
+    {
+      "path": "payload/VSTPlugins/cockos_hslider.bmp",
+      "size": 1414,
+      "sha256": "cf106240bd324788cde6c3fcf6231c4153310f86142fac91313b470b25a5d68a"
+    },
+    {
+      "path": "payload/VSTPlugins/cockos_vslider.bmp",
+      "size": 1494,
+      "sha256": "b8a3deb6203d1549d221ecd83dc78cc4201055a3b36bfd57562fa94dffaa0ccb"
+    },
+    {
+      "path": "payload/VSTPlugins/reajs.dll",
+      "size": 1043456,
+      "sha256": "600223acd0337c494a0bc2fb2a399f5ba477c6c0886e9c1e2c1f7475810fcf72"
+    },
+    {
+      "path": "payload/VSTPlugins/reajs.ini",
+      "size": 22,
+      "sha256": "0fa468a2682f35683c15ed1b39f6c2a195769f6710038ffd1906a318d8eeec3f"
+    },
+    {
+      "path": "payload/VSTPlugins/reajs_info.txt",
+      "size": 1396,
+      "sha256": "97f420c15d7b3aa2e1bbe3e04def097114649489944e0ad387a6c5f5e9baacc0"
+    },
+    {
+      "path": "payload/VSTPlugins/reaplugs_readme.txt",
+      "size": 9885,
+      "sha256": "579e6ae570070d523b30f961cdccd67f164156fd75e711dfb11aba85dadb114f"
+    },
+    {
+      "path": "payload/VSTPlugins/reaxcomp-standalone.dll",
+      "size": 303104,
+      "sha256": "a01e15b9a23eff54b8025d75edf44b26b9311e12de72a7c04cd0ca82752dbb70"
+    },
+    {
+      "path": "payload/VSTPlugins/Data/GM.reabank",
+      "size": 5086,
+      "sha256": "da43bce7a5cc96a01d5757a951cbaba2696408d6239bdf083aab079e07ef236f"
+    },
+    {
+      "path": "payload/VSTPlugins/JS/Effects/embcore/AtmosphericStage3B",
+      "size": 4697,
+      "sha256": "73acf7735f49b0ec9e8831f82fcec3ec9543edbc7372924d9db72cfd9977e0a3"
+    },
+    {
+      "path": "payload/VSTPlugins/JS/Effects/embcore/BassStageField",
+      "size": 4360,
+      "sha256": "eec9717a7ae46d3364c85f04ad16e89d3c156b2536c64398fe4cd1177de1be61"
+    },
+    {
+      "path": "payload/VSTPlugins/JS/Effects/embcore/TransientRazor3B",
+      "size": 5801,
+      "sha256": "9571d76befec705b8a42e7c98846dff87d91e33d060dd8e4ed3b46e097220366"
+    },
+    {
+      "path": "payload/VSTPlugins/JS/Effects/embcore/VocalDeEsserMS",
+      "size": 2353,
+      "sha256": "9c239db3e5eb3d2714ce6c7dd0dd8ed6c3970bd3fbf351dabf1f1260fd9dcc04"
+    },
+    {
+      "path": "payload/config/1_melodic_deep.txt",
+      "size": 1620,
+      "sha256": "5f239caef58a9ece1f079693186ae46a0b4a4b9d8831f8657437c3033d48d38c"
+    },
+    {
+      "path": "payload/config/4_deep.txt",
+      "size": 1621,
+      "sha256": "c83a887e52cc584a0edc6d89f08aeb805e2275db086311f51cd1850f51c43d6d"
+    },
+    {
+      "path": "payload/config/config.txt",
+      "size": 240,
+      "sha256": "18dfbc2a71ca91acd240e52510d09f8a9c84a0ef9022c1035c2200ff354fc926"
+    },
+    {
+      "path": "payload/qt/iconengines/qsvgicon.dll",
+      "size": 64000,
+      "sha256": "d78ec8068d5ce1eb6aabca785599dc3a699bf11834705ab0edbbe425ea0aaaf1"
+    },
+    {
+      "path": "payload/qt/imageformats/qico.dll",
+      "size": 34304,
+      "sha256": "21547409bfb03b9863324cfce0151c7e32853ddd9627303d2e2256bb9b6c4945"
+    },
+    {
+      "path": "payload/qt/imageformats/qsvg.dll",
+      "size": 27648,
+      "sha256": "560abe5c4b7f117994823f095daf3d67e0f5e5486570c5bbe2a8e3700b574aec"
+    },
+    {
+      "path": "payload/qt/platforms/qwindows.dll",
+      "size": 818688,
+      "sha256": "b5da606ab265c21a9e9b2ec3f98868bc54bc3089e36f0ef31a55cda1c09ba1bb"
+    },
+    {
+      "path": "payload/qt/styles/qmodernwindowsstyle.dll",
+      "size": 193024,
+      "sha256": "b92de57305156f925647189029c8178fa2c006303ea02d41103929c3efc636b7"
+    },
+    {
+      "path": "payload/qt/tls/qschannelbackend.dll",
+      "size": 239616,
+      "sha256": "f4ba03056cc4b6127339470415c0a1a293bb80ac9c30a03c33c6c45712f744b0"
+    }
+  ]
+}

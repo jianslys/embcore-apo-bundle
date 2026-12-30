@@ -1,0 +1,146 @@
+desc:Bass Stage Field & Sub-Harmonic Engine [EMBCORE]
+
+slider1:72<45,110,1>Sub Core Split (Hz)
+slider2:210<130,320,5>Bass Stage Top (Hz)
+slider3:1.8<-6,6,0.1>Sub Weight (dB)
+slider4:32<0,100,1>Sub Chest Harmonics (%)
+slider5:48<0,100,1>Stage Air Bloom (%)
+slider6:38<0,100,1>Dynamic Swell Depth (%)
+slider7:0<-6,6,0.1>Output Trim (dB)
+
+@init
+cDenorm = 10^-30;
+eps = 0.0000001;
+
+bufBaseL = 0;
+bufBaseR = 2048;
+bufMask = 2047;
+memset(0, 0, 4096);
+wPos = 0;
+
+cHitFast = exp(-1.0 / (0.003 * srate));
+cHitSlow = exp(-1.0 / (0.095 * srate));
+cBloomRel = exp(-1.0 / (0.130 * srate));
+cBloomAtk = exp(-1.0 / (0.006 * srate));
+
+dcCoeff = exp(-2.0 * $pi * 18.0 / srate);
+hHpCoeff = exp(-2.0 * $pi * 65.0 / srate);
+hLpCoeff = exp(-2.0 * $pi * 185.0 / srate);
+a0HLp = 1.0 - hLpCoeff;
+
+rLpCoeff = exp(-2.0 * $pi * 245.0 / srate);
+a0RLp = 1.0 - rLpCoeff;
+rHpCoeff = exp(-2.0 * $pi * 75.0 / srate);
+
+wSub = 2.0 * $pi * 30.0 / srate;
+cSub = cos(wSub);
+sSub = sin(wSub);
+alpSub = sSub / (2.0 * 0.70710678);
+nSub = 1.0 / (1.0 + alpSub);
+hb0 = (1.0 + cSub) * 0.5 * nSub;
+hb1 = -(1.0 + cSub) * nSub;
+hb2 = hb0;
+ha1 = -2.0 * cSub * nSub;
+ha2 = (1.0 - alpSub) * nSub;
+
+dlySampL = max(16, min(2000, floor(0.0095 * srate + 0.5)));
+dlySampR = max(24, min(2000, floor(0.0148 * srate + 0.5)));
+
+@slider
+fcSub = max(40.0, min(slider1, 120.0));
+fcTop = max(fcSub + 50.0, min(slider2, 360.0));
+
+xSub = exp(-2.0 * $pi * fcSub * 1.553774 / srate);
+a0Sub = 1.0 - xSub;
+b1Sub = -xSub;
+
+xTop = exp(-2.0 * $pi * fcTop * 1.553774 / srate);
+a0Top = 1.0 - xTop;
+b1Top = -xTop;
+
+subGain = 10.0 ^ (slider3 / 20.0);
+harmAmt = (slider4 / 100.0) * 0.46;
+bloomAmt = (slider5 / 100.0) * 0.44;
+swellAmt = (slider6 / 100.0) * 0.60;
+outVol = 10.0 ^ (slider7 / 20.0);
+
+@sample
+inL = spl0;
+inR = spl1;
+
+s1L = a0Sub * inL - b1Sub * s1L + cDenorm;
+subL = (s2L = a0Sub * s1L - b1Sub * s2L + cDenorm);
+s1R = a0Sub * inR - b1Sub * s1R + cDenorm;
+subR = (s2R = a0Sub * s1R - b1Sub * s2R + cDenorm);
+
+remL = inL - subL;
+remR = inR - subR;
+
+u1L = a0Top * remL - b1Top * u1L + cDenorm;
+ubL = (u2L = a0Top * u1L - b1Top * u2L + cDenorm);
+u1R = a0Top * remR - b1Top * u1R + cDenorm;
+ubR = (u2R = a0Top * u1R - b1Top * u2R + cDenorm);
+
+restL = remL - ubL;
+restR = remR - ubR;
+
+subM_raw = 0.5 * (subL + subR);
+subM = hb0 * subM_raw + hb1 * hx1 + hb2 * hx2 - ha1 * hy1 - ha2 * hy2 + cDenorm;
+hx2 = hx1; hx1 = subM_raw; hy2 = hy1; hy1 = subM;
+
+ubM = 0.5 * (ubL + ubR);
+ubS = 0.5 * (ubL - ubR);
+
+bassDet = abs(subM) + 0.75 * abs(ubM);
+envFast = cHitFast * envFast + (1.0 - cHitFast) * bassDet + cDenorm;
+envSlow = cHitSlow * envSlow + (1.0 - cHitSlow) * bassDet + cDenorm;
+
+hitRatio = max(0.0, (envFast - envSlow * 0.72) / (envSlow + 0.015));
+hitGate = min(1.0, hitRatio * 1.45);
+bloomEnv = hitGate > bloomEnv ? (cBloomAtk * bloomEnv + (1.0 - cBloomAtk) * hitGate) : (cBloomRel * bloomEnv + (1.0 - cBloomRel) * hitGate);
+
+subNorm = max(-1.0, min(1.0, subM * 1.9));
+rawHarm = (subNorm * subNorm) * 0.78 + (subNorm * subNorm * subNorm) * 0.22;
+hDc = rawHarm - hDcX1 + dcCoeff * hDcY1 + cDenorm;
+hDcX1 = rawHarm;
+hDcY1 = hDc;
+hHp = hDc - hHpX1 + hHpCoeff * hHpY1 + cDenorm;
+hHpX1 = hDc;
+hHpY1 = hHp;
+hBand = a0HLp * hHp + hLpCoeff * hBand + cDenorm;
+
+chestHarm = hBand * harmAmt * (0.45 + 0.55 * bloomEnv);
+
+airFeed = (ubM * 0.85 + chestHarm * 0.85) * (0.30 + 0.70 * bloomEnv);
+bufBaseL[wPos] = airFeed;
+bufBaseR[wPos] = airFeed;
+
+rPosL = (wPos - dlySampL) & bufMask;
+rPosR = (wPos - dlySampR) & bufMask;
+tapL = bufBaseL[rPosL];
+tapR = bufBaseR[rPosR];
+wPos = (wPos + 1) & bufMask;
+
+rawSideAir = 0.5 * (tapL - tapR);
+rHp = rawSideAir - rHpX1 + rHpCoeff * rHpY1 + cDenorm;
+rHpX1 = rawSideAir;
+rHpY1 = rHp;
+roomSideAir = a0RLp * rHp + rLpCoeff * roomSideAir + cDenorm;
+
+dynSub = subM * subGain * (1.0 + swellAmt * 0.10 * bloomEnv);
+aSub = abs(dynSub);
+dynSub = aSub > 0.38 ? (dynSub >= 0 ? 1 : -1) * (0.38 + 0.16 * (aSub - 0.38) / (0.16 + aSub - 0.38)) : dynSub;
+
+ubM_out = ubM + chestHarm;
+ubS_out = ubS * (1.0 + swellAmt * bloomEnv) + roomSideAir * bloomAmt;
+
+outL = (dynSub + ubM_out + ubS_out + restL) * outVol;
+outR = (dynSub + ubM_out - ubS_out + restR) * outVol;
+
+aL = abs(outL);
+outL = aL > 0.90 ? (outL >= 0 ? 1 : -1) * (0.90 + 0.085 * (aL - 0.90) / (0.085 + aL - 0.90)) : outL;
+aR = abs(outR);
+outR = aR > 0.90 ? (outR >= 0 ? 1 : -1) * (0.90 + 0.085 * (aR - 0.90) / (0.085 + aR - 0.90)) : outR;
+
+spl0 = outL;
+spl1 = outR;

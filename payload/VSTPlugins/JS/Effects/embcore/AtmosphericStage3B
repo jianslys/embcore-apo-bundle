@@ -1,0 +1,144 @@
+desc:Atmospheric Stage 3-Band (Melodic Deep / Organic Dome) [EMBCORE]
+
+slider1:150<60,300,1>Low-Mid Split (Hz)
+slider2:3200<1500,6500,10>Mid-High Split (Hz)
+slider3:52<-100,100,1>Low Heartbeat Attack (%)
+slider4:10<-100,100,1>Low Rolling Sustain (%)
+slider5:38<-100,100,1>Mid-Center Vocal/Pluck Attack (%)
+slider6:14<-100,100,1>Mid-Center Body Sustain (%)
+slider7:44<-100,100,1>Mid-Side Synth Pluck Attack (%)
+slider8:10<-100,100,1>Mid-Side Dome Bloom Sustain (%)
+slider9:1.6<-6,6,0.1>Vocal Center Focus (dB)
+slider10:1.4<-6,6,0.1>Atmospheric Dome Width (dB)
+slider11:18<0,100,1>Analog Tape Warmth (%)
+slider12:66<-100,100,1>High Crystal Micro-Attack (%)
+slider13:-14<-100,100,1>High Haze Trim Sustain (%)
+slider14:0<-12,6,0.1>Output Trim (dB)
+
+@init
+cDenorm = 10^-30;
+eps = 0.0000001;
+
+b1Lf = -exp(-385.0 / srate);  a0Lf = 1.0 + b1Lf;
+b1Lb = -exp(-21.0 / srate);   a0Lb = 1.0 + b1Lb;
+b1Lt = -exp(-5.0 / srate);    a0Lt = 1.0 + b1Lt;
+
+b1MCf = -exp(-1110.0 / srate); a0MCf = 1.0 + b1MCf;
+b1MCb = -exp(-28.0 / srate);   a0MCb = 1.0 + b1MCb;
+b1MCt = -exp(-6.9 / srate);    a0MCt = 1.0 + b1MCt;
+
+b1MSf = -exp(-1250.0 / srate); a0MSf = 1.0 + b1MSf;
+b1MSb = -exp(-26.0 / srate);   a0MSb = 1.0 + b1MSb;
+b1MSt = -exp(-5.5 / srate);    a0MSt = 1.0 + b1MSt;
+
+b1Hf = -exp(-2850.0 / srate); a0Hf = 1.0 + b1Hf;
+b1Hb = -exp(-50.0 / srate);   a0Hb = 1.0 + b1Hb;
+b1Ht = -exp(-12.5 / srate);   a0Ht = 1.0 + b1Ht;
+
+dcR = exp(-2.0 * $pi * 10.0 / srate);
+
+@slider
+fc1 = max(45.0, min(slider1, srate * 0.18));
+fc2 = max(fc1 + 250.0, min(slider2, srate * 0.40));
+
+xL = exp(-2.0 * $pi * fc1 * 1.553774 / srate);
+a0xL = 1.0 - xL;
+b1xL = -xL;
+
+xM = exp(-2.0 * $pi * fc2 * 1.553774 / srate);
+a0xM = 1.0 - xM;
+b1xM = -xM;
+
+atkL  = slider3 / 54.0;
+susL  = slider4 / 42.0;
+
+atkMC = slider5 / 54.0;
+susMC = slider6 / 44.0;
+
+atkMS = slider7 / 52.0;
+susMS = slider8 / 46.0;
+
+vocalFocus = 10.0 ^ (slider9 / 20.0);
+domeWidth  = 10.0 ^ (slider10 / 20.0);
+warmth     = (slider11 / 100.0) * 0.22;
+
+atkH  = slider12 / 46.0;
+susH  = slider13 / 38.0;
+
+vol   = 10.0 ^ (slider14 / 20.0);
+
+@sample
+sL = spl0;
+sR = spl1;
+
+lp1L = a0xL * sL - b1xL * lp1L + cDenorm;
+lowL = (lp2L = a0xL * lp1L - b1xL * lp2L + cDenorm);
+lp1R = a0xL * sR - b1xL * lp1R + cDenorm;
+lowR = (lp2R = a0xL * lp1R - b1xL * lp2R + cDenorm);
+
+remL = sL - lowL;
+remR = sR - lowR;
+
+mp1L = a0xM * remL - b1xM * mp1L + cDenorm;
+midL = (mp2L = a0xM * mp1L - b1xM * mp2L + cDenorm);
+mp1R = a0xM * remR - b1xM * mp1R + cDenorm;
+midR = (mp2R = a0xM * mp1R - b1xM * mp2R + cDenorm);
+
+hiL = remL - midL;
+hiR = remR - midR;
+
+dL = max(abs(lowL), abs(lowR));
+eLf = sqrt(tLf = a0Lf * dL - b1Lf * tLf + cDenorm);
+eLb = sqrt(tLb = a0Lb * dL - b1Lb * tLb + cDenorm) + eps;
+eLt = sqrt(tLt = a0Lt * dL - b1Lt * tLt + cDenorm);
+gL = min(3.2, exp(log(max(eLf / eLb, 1.0)) * atkL) * exp(log(max(eLt / eLb, 1.0)) * susL));
+
+midM = 0.5 * (midL + midR);
+midS = 0.5 * (midL - midR);
+
+dMC = abs(midM);
+eMCf = sqrt(tMCf = a0MCf * dMC - b1MCf * tMCf + cDenorm);
+eMCb = sqrt(tMCb = a0MCb * dMC - b1MCb * tMCb + cDenorm) + eps;
+eMCt = sqrt(tMCt = a0MCt * dMC - b1MCt * tMCt + cDenorm);
+gMC = min(3.0, exp(log(max(eMCf / eMCb, 1.0)) * atkMC) * exp(log(max(eMCt / eMCb, 1.0)) * susMC));
+
+vRaw = midM * gMC * vocalFocus;
+h2 = vRaw * vRaw;
+h2dc = h2 - dcX1 + dcR * dcY1 + cDenorm;
+dcX1 = h2;
+dcY1 = h2dc;
+midM_out = vRaw + warmth * (0.60 * h2dc - 0.14 * vRaw * vRaw * vRaw);
+
+dMS = abs(midS);
+eMSf = sqrt(tMSf = a0MSf * dMS - b1MSf * tMSf + cDenorm);
+eMSb = sqrt(tMSb = a0MSb * dMS - b1MSb * tMSb + cDenorm) + eps;
+eMSt = sqrt(tMSt = a0MSt * dMS - b1MSt * tMSt + cDenorm);
+gMS = min(3.2, exp(log(max(eMSf / eMSb, 1.0)) * atkMS) * exp(log(max(eMSt / eMSb, 1.0)) * susMS));
+
+midS_out = midS * gMS * domeWidth;
+
+midOutL = midM_out + midS_out;
+midOutR = midM_out - midS_out;
+
+dHL = abs(hiL);
+eHLf = sqrt(tHLf = a0Hf * dHL - b1Hf * tHLf + cDenorm);
+eHLb = sqrt(tHLb = a0Hb * dHL - b1Hb * tHLb + cDenorm) + eps;
+eHLt = sqrt(tHLt = a0Ht * dHL - b1Ht * tHLt + cDenorm);
+gHL = min(3.8, exp(log(max(eHLf / eHLb, 1.0)) * atkH) * exp(log(max(eHLt / eHLb, 1.0)) * susH));
+
+dHR = abs(hiR);
+eHRf = sqrt(tHRf = a0Hf * dHR - b1Hf * tHRf + cDenorm);
+eHRb = sqrt(tHRb = a0Hb * dHR - b1Hb * tHRb + cDenorm) + eps;
+eHRt = sqrt(tHRt = a0Ht * dHR - b1Ht * tHRt + cDenorm);
+gHR = min(3.8, exp(log(max(eHRf / eHRb, 1.0)) * atkH) * exp(log(max(eHRt / eHRb, 1.0)) * susH));
+
+outL = (lowL * gL + midOutL + hiL * gHL) * vol;
+outR = (lowR * gL + midOutR + hiR * gHR) * vol;
+
+aL = abs(outL);
+outL = aL > 0.90 ? (outL >= 0 ? 1 : -1) * (0.90 + 0.085 * (aL - 0.90) / (0.085 + aL - 0.90)) : outL;
+aR = abs(outR);
+outR = aR > 0.90 ? (outR >= 0 ? 1 : -1) * (0.90 + 0.085 * (aR - 0.90) / (0.085 + aR - 0.90)) : outR;
+
+spl0 = outL;
+spl1 = outR;
